@@ -605,26 +605,104 @@ function render(){
   $("quoteText").textContent=QUOTES[(new Date().getDate()+new Date().getMonth())%QUOTES.length];
   renderTasks(); renderFocus(); renderPhases();
 }
+
 function renderTasks(){
-  const query=$("searchInput").value.toLowerCase().trim(), phase=$("phaseFilter").value, status=$("statusFilter").value;
+  const query=$("searchInput").value.toLowerCase().trim();
+  const phase=$("phaseFilter").value;
+  const status=$("statusFilter").value;
+
+  const nextDay = TASKS.find(t => statusOf(t.day) !== "completed")?.day;
+
   const filtered=TASKS.filter(t=>{
     const hay=(t.phase+" "+t.topic+" "+t.assignment+" day "+t.day).toLowerCase();
-    return (!query||hay.includes(query))&&(phase==="all"||t.phase===phase)&&(status==="all"||statusOf(t.day)===status);
+    return (!query||hay.includes(query)) &&
+      (phase==="all"||t.phase===phase) &&
+      (status==="all"||statusOf(t.day)===status);
   });
+
   $("taskList").innerHTML=filtered.map(t=>{
-    const s=statusOf(t.day), selected=t.day===selectedDay, time=elapsedFor(t.day);
-    const label=s==="completed"?"COMPLETED":s==="in-progress"?"IN PROGRESS":"NOT STARTED";
-    return `<article class="task-card ${selected?"selected":""} ${s==="completed"?"done":""}" data-day="${t.day}" tabindex="0" role="button" aria-label="Select day ${t.day}">
-      <div class="day-number">${String(t.day).padStart(2,"0")}</div>
-      <div class="task-info"><div class="task-phase">${escapeHtml(phaseNameShort(t.phase).toUpperCase())}</div><div class="task-title">${escapeHtml(t.topic)}</div><div class="task-assignment">${escapeHtml(t.assignment)}</div></div>
-      <div class="task-meta"><span class="status-badge status-${s}">${label}</span><span class="task-time">${formatTime(time,false)}</span></div>
-    </article>`;
+    const s=statusOf(t.day);
+    const selected=t.day===selectedDay;
+    const time=elapsedFor(t.day);
+    const active=state.activeDay===t.day;
+
+    const label=s==="completed"?"COMPLETED":
+      s==="in-progress"?"IN PROGRESS":"NOT STARTED";
+
+    let controls = "";
+
+    if(s !== "completed" && t.day === nextDay){
+
+      controls = `
+        <div class="day-controls">
+          <button class="btn btn-primary day-start"
+            data-day="${t.day}"
+            ${active || state.activeDay ? "disabled" : ""}>
+            ▶ Start Learning
+          </button>
+
+          <button class="btn btn-end day-end"
+            data-day="${t.day}"
+            ${!active ? "disabled" : ""}>
+            ■ End Session
+          </button>
+        </div>
+      `;
+    }
+
+    return `
+      <article class="task-card ${selected?"selected":""} ${s==="completed"?"done":""}"
+        data-day="${t.day}">
+
+        <div class="day-number">${String(t.day).padStart(2,"0")}</div>
+
+        <div class="task-info">
+          <div class="task-phase">${escapeHtml(phaseNameShort(t.phase).toUpperCase())}</div>
+          <div class="task-title">${escapeHtml(t.topic)}</div>
+          <div class="task-assignment">${escapeHtml(t.assignment)}</div>
+        </div>
+
+        <div class="task-meta">
+          <span class="status-badge status-${s}">${label}</span>
+          <span class="task-time">${formatTime(time,false)}</span>
+        </div>
+
+        ${controls}
+      </article>
+    `;
   }).join("");
+
   $("emptyState").hidden=filtered.length!==0;
-  $("taskList").querySelectorAll("[data-day]").forEach(card=>{
-    const select=()=>{selectedDay=Number(card.dataset.day);state.selectedDay=selectedDay;saveState();render();};
-    card.addEventListener("click",select);
-    card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select();}});
+
+  $("taskList").querySelectorAll(".task-card").forEach(card=>{
+    card.addEventListener("click",e=>{
+      if(e.target.closest("button")) return;
+
+      selectedDay=Number(card.dataset.day);
+      state.selectedDay=selectedDay;
+      saveState();
+      render();
+    });
+  });
+
+  $("taskList").querySelectorAll(".day-start").forEach(btn=>{
+    btn.addEventListener("click",e=>{
+      e.stopPropagation();
+      selectedDay=Number(btn.dataset.day);
+      state.selectedDay=selectedDay;
+      saveState();
+      startSession();
+    });
+  });
+
+  $("taskList").querySelectorAll(".day-end").forEach(btn=>{
+    btn.addEventListener("click",e=>{
+      e.stopPropagation();
+      selectedDay=Number(btn.dataset.day);
+      state.selectedDay=selectedDay;
+      saveState();
+      endSession();
+    });
   });
 }
 function renderFocus(){
