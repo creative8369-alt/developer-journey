@@ -5,3 +5,33 @@ body.dark{--bg:#101321;--surface:#191e30;--surface2:#20263a;--text:#eef0fa;--mut
 @media(max-width:1000px){.app-shell{padding:0 22px}.content-grid{grid-template-columns:minmax(0,1.4fr) minmax(280px,.9fr)}.hero{padding:35px}.hero-orbit{margin-right:0}}
 @media(max-width:760px){.app-shell{padding:0 14px}.topbar{height:62px}.live-pill{display:none}.hero{margin-top:20px;padding:27px 24px;min-height:240px}.hero-orbit{width:130px;height:140px;margin-left:-10px}.orbit-one{width:125px;height:90px}.orbit-two{width:100px;height:135px}.orbit-core{width:78px;height:78px}.orbit-core strong{font-size:22px}.orbit-chip{font-size:7px;padding:5px 6px}.chip-b{right:-9px}.hero h1{font-size:36px}.hero p{font-size:12px}.hero-meta{font-size:8px;line-height:1.7}.stats-grid{grid-template-columns:repeat(2,1fr);gap:9px;margin-bottom:27px}.stat-card{padding:14px}.stat-card>strong{font-size:25px}.content-grid{grid-template-columns:1fr}.side-column{display:grid;grid-template-columns:1fr 1fr}.focus-panel{grid-column:1/-1}.tools-panel{grid-column:1/-1}.section-heading h2{font-size:22px}.section-heading p{max-width:260px;line-height:1.5}.filter-row{flex-wrap:wrap}.search-box{flex-basis:100%}.filter-row select{flex:1;max-width:none;padding:10px}.task-card{grid-template-columns:43px minmax(0,1fr) auto;padding:11px 10px;gap:9px}.day-number{width:39px;height:39px}.task-title{font-size:12px}.task-assignment{font-size:10px}.task-meta{min-width:76px}.quote-label{display:none}footer{font-size:8px;gap:10px}footer span:last-child{display:none}}
 @media(max-width:420px){.hero{padding:24px 18px}.hero-orbit{transform:scale(.82);transform-origin:center right;margin-left:-24px}.hero h1{font-size:32px}.hero-meta{max-width:220px}.side-column{grid-template-columns:1fr}.focus-panel,.tools-panel{grid-column:auto}.task-meta{min-width:68px}.status-badge{font-size:8px}.task-assignment{max-width:190px}}
+
+/* DAY WISE START / END BUTTONS */
+
+.day-controls {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.day-controls button {
+  flex: 1;
+  min-height: 40px;
+}
+
+@media (max-width: 480px) {
+  .day-controls {
+    flex-direction: column;
+  }
+
+  .day-controls button {
+    width: 100%;
+  }
+}
+
+/* Hide old focus panel buttons */
+.focus-panel .timer-actions {
+  display: none;
+}
